@@ -12,39 +12,41 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.naive_bayes import GaussianNB
 from imblearn.over_sampling import SMOTE
 
-# Konfigurasi halaman
 st.set_page_config(
     page_title="Prediksi Retur E-Commerce",
     page_icon="📦",
     layout="wide"
 )
 
-# Melatih model langsung di environment Streamlit dengan caching (jalan sekali saja ~2 detik)
 @st.cache_resource
 def bangun_model():
     df = pd.read_csv('BK_DS_Ecommerce_Return.csv')
     df = df.drop_duplicates().reset_index(drop=True)
     
-    # Konversi kolom angka yang terbaca object
+    # Konversi kolom angka yang terbaca string/object
     kolom_angka_nyasar = [
         'product_weight_kg', 'account_age_months', 
         'promised_delivery_days', 'customer_rating', 'delivery_attempts'
     ]
     for col in kolom_angka_nyasar:
-        df[col] = pd.to_numeric(df[col], errors='coerce')
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors='coerce')
         
     # Bersihkan nilai tidak wajar
-    df.loc[(df['customer_rating'] < 1) | (df['customer_rating'] > 5), 'customer_rating'] = np.nan
+    if 'customer_rating' in df.columns:
+        df.loc[(df['customer_rating'] < 1) | (df['customer_rating'] > 5), 'customer_rating'] = np.nan
     for col in ['product_weight_kg', 'account_age_months', 'promised_delivery_days', 
                 'warehouse_processing_hours', 'locker_distance_km', 'estimated_monthly_spend_usd']:
         if col in df.columns:
             df.loc[df[col] < 0, col] = np.nan
             
-    # Rapikan inkonsistensi teks
-    obj_cols = df.select_dtypes(include='object').columns
+    # Rapikan inkonsistensi teks (kompatibel dengan Pandas 3)
+    obj_cols = df.select_dtypes(include=['object', 'string']).columns
     for col in obj_cols:
         if col not in ['order_id', 'order_date']:
-            df[col] = df[col].astype(str).str.strip().str.title()
+            df[col] = df[col].astype('object')
+            mask_not_na = df[col].notna()
+            df.loc[mask_not_na, col] = df.loc[mask_not_na, col].astype(str).str.strip().str.title()
             df[col] = df[col].replace({'Nan': np.nan, 'None': np.nan, 'Unknown': np.nan, '?': np.nan, '-': np.nan})
             
     # Hapus kolom tidak relevan & anti-data leakage
@@ -54,7 +56,8 @@ def bangun_model():
     X = df.drop(columns=['return_requested'])
     y = df['return_requested']
     
-    X_train, _, y_train, _ = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
+    # Ambil 6.000 data latih terstratifikasi agar hemat RAM di server cloud
+    X_train, _, y_train, _ = train_test_split(X, y, train_size=6000, random_state=42, stratify=y)
     
     fitur_numerik = X.select_dtypes(include=[np.number]).columns.tolist()
     fitur_kategorikal = X.select_dtypes(exclude=[np.number]).columns.tolist()
@@ -70,14 +73,13 @@ def bangun_model():
         ]), fitur_kategorikal)
     ])
     
-    # Transformasi & SMOTE hanya pada data latih
     X_train_prep = preprocessor.fit_transform(X_train)
     smote = SMOTE(random_state=42)
     X_train_res, y_train_res = smote.fit_resample(X_train_prep, y_train)
     
     clf = VotingClassifier(estimators=[
-        ('dt', DecisionTreeClassifier(max_depth=10, min_samples_leaf=5, random_state=42)),
-        ('lr', LogisticRegression(max_iter=500, C=1.0, random_state=42)),
+        ('dt', DecisionTreeClassifier(max_depth=8, min_samples_leaf=5, random_state=42)),
+        ('lr', LogisticRegression(max_iter=300, C=1.0, random_state=42)),
         ('nb', GaussianNB())
     ], voting='soft')
     clf.fit(X_train_res, y_train_res)
