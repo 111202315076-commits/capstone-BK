@@ -1,6 +1,16 @@
 import streamlit as st
 import pandas as pd
-import joblib
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.impute import SimpleImputer
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.ensemble import VotingClassifier
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.naive_bayes import GaussianNB
+from imblearn.over_sampling import SMOTE
 
 # Konfigurasi halaman
 st.set_page_config(
@@ -9,12 +19,84 @@ st.set_page_config(
     layout="wide"
 )
 
-# Load artefak model dengan caching biar ringan
+# Melatih model langsung di environment Streamlit dengan caching (jalan sekali saja ~2 detik)
 @st.cache_resource
-def load_artefak():
-    return joblib.load('model_retur_ecommerce.joblib')
+def bangun_model():
+    df = pd.read_csv('BK_DS_Ecommerce_Return.csv')
+    df = df.drop_duplicates().reset_index(drop=True)
+    
+    # Konversi kolom angka yang terbaca object
+    kolom_angka_nyasar = [
+        'product_weight_kg', 'account_age_months', 
+        'promised_delivery_days', 'customer_rating', 'delivery_attempts'
+    ]
+    for col in kolom_angka_nyasar:
+        df[col] = pd.to_numeric(df[col], errors='coerce')
+        
+    # Bersihkan nilai tidak wajar
+    df.loc[(df['customer_rating'] < 1) | (df['customer_rating'] > 5), 'customer_rating'] = np.nan
+    for col in ['product_weight_kg', 'account_age_months', 'promised_delivery_days', 
+                'warehouse_processing_hours', 'locker_distance_km', 'estimated_monthly_spend_usd']:
+        if col in df.columns:
+            df.loc[df[col] < 0, col] = np.nan
+            
+    # Rapikan inkonsistensi teks
+    obj_cols = df.select_dtypes(include='object').columns
+    for col in obj_cols:
+        if col not in ['order_id', 'order_date']:
+            df[col] = df[col].astype(str).str.strip().str.title()
+            df[col] = df[col].replace({'Nan': np.nan, 'None': np.nan, 'Unknown': np.nan, '?': np.nan, '-': np.nan})
+            
+    # Hapus kolom tidak relevan & anti-data leakage
+    kolom_drop = ['order_id', 'return_reason', 'order_date']
+    df = df.drop(columns=[c for c in kolom_drop if c in df.columns])
+    
+    X = df.drop(columns=['return_requested'])
+    y = df['return_requested']
+    
+    X_train, _, y_train, _ = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
+    
+    fitur_numerik = X.select_dtypes(include=[np.number]).columns.tolist()
+    fitur_kategorikal = X.select_dtypes(exclude=[np.number]).columns.tolist()
+    
+    preprocessor = ColumnTransformer([
+        ('num', Pipeline([
+            ('imputer', SimpleImputer(strategy='median')),
+            ('scaler', StandardScaler())
+        ]), fitur_numerik),
+        ('cat', Pipeline([
+            ('imputer', SimpleImputer(strategy='most_frequent')),
+            ('onehot', OneHotEncoder(handle_unknown='ignore', sparse_output=False))
+        ]), fitur_kategorikal)
+    ])
+    
+    # Transformasi & SMOTE hanya pada data latih
+    X_train_prep = preprocessor.fit_transform(X_train)
+    smote = SMOTE(random_state=42)
+    X_train_res, y_train_res = smote.fit_resample(X_train_prep, y_train)
+    
+    clf = VotingClassifier(estimators=[
+        ('dt', DecisionTreeClassifier(max_depth=10, min_samples_leaf=5, random_state=42)),
+        ('lr', LogisticRegression(max_iter=500, C=1.0, random_state=42)),
+        ('nb', GaussianNB())
+    ], voting='soft')
+    clf.fit(X_train_res, y_train_res)
+    
+    pipeline_final = Pipeline([
+        ('preprocessor', preprocessor),
+        ('classifier', clf)
+    ])
+    
+    return {
+        'pipeline': pipeline_final,
+        'fitur_numerik': fitur_numerik,
+        'fitur_kategorikal': fitur_kategorikal,
+        'kategori_opsi': {col: sorted(X_train[col].dropna().unique().tolist()) for col in fitur_kategorikal},
+        'numerik_median': {col: float(X_train[col].median()) for col in fitur_numerik},
+        'nama_model': 'Voting Classifier (Tuned)'
+    }
 
-artefak = load_artefak()
+artefak = bangun_model()
 pipeline = artefak['pipeline']
 fitur_numerik = artefak['fitur_numerik']
 fitur_kategorikal = artefak['fitur_kategorikal']
@@ -35,10 +117,8 @@ st.subheader("📝 Masukkan Detail Pesanan")
 
 with st.form("form_prediksi_retur"):
     input_data = {}
-    
     col1, col2, col3 = st.columns(3)
     
-    # Render input untuk fitur numerik
     with col1:
         st.markdown("**Data Kuantitatif & Waktu**")
         for col in fitur_numerik[:len(fitur_numerik)//2 + 1]:
@@ -61,7 +141,6 @@ with st.form("form_prediksi_retur"):
                 step=1.0 if val_default.is_integer() else 0.1
             )
 
-    # Render dropdown untuk fitur kategorikal
     with col3:
         st.markdown("**Kategori & Metode Pengiriman**")
         for col in fitur_kategorikal:
@@ -74,8 +153,6 @@ with st.form("form_prediksi_retur"):
 # Proses Prediksi
 if submit_btn:
     df_input = pd.DataFrame([input_data])
-    
-    # Pastikan urutan kolom sama persis dengan saat training
     urutan_kolom = fitur_numerik + fitur_kategorikal
     df_input = df_input[urutan_kolom]
     
@@ -107,7 +184,6 @@ if submit_btn:
         )
         st.progress(float(probabilitas[1]))
 
-# Informasi Tambahan di Sidebar
 with st.sidebar:
     st.header("Tentang Proyek")
     st.info(
