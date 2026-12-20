@@ -7,6 +7,7 @@ from sklearn.impute import SimpleImputer
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
 from sklearn.ensemble import VotingClassifier
+
 from sklearn.tree import DecisionTreeClassifierimport streamlit as st
 import pandas as pd
 import numpy as np
