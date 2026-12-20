@@ -276,6 +276,11 @@ if menu == "Input Data Pengiriman & Pesanan":
             st.metric("Probabilitas Retur", f"{prob_retur*100:.1f}%")
             st.progress(prob_retur)
 
+        # Ringkasan Fitur Utama yang Diproses (sesuai contoh gambar)
+        st.write("")
+        st.markdown("**Ringkasan 16 Fitur Utama yang Diproses:**")
+        st.dataframe(input_data, use_container_width=True, hide_index=True)
+
 # ==========================================
 # HALAMAN 2: INSIGHT DAN PERFORMA MODEL
 # ==========================================
