@@ -243,7 +243,15 @@ if menu == "Input Data Pengiriman & Pesanan":
         }])
 
         if model is not None:
-            prob_retur = float(model.predict_proba(input_data)[0][1])
+            # Ambil semua nama kolom yang dibutuhkan oleh model (dari preprocessor)
+            expected_cols = model.feature_names_in_
+            input_model = input_data.copy()
+            for col in expected_cols:
+                if col not in input_model.columns:
+                    input_model[col] = np.nan
+            # Samakan urutan kolom dengan data training
+            input_model = input_model[expected_cols]
+            prob_retur = float(model.predict_proba(input_model)[0][1])
         else:
             score = 0.15
             if support_contact_count >= 3: score += 0.25
