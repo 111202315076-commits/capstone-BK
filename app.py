@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import joblib
 import os
+import base64
 
 # ==========================================
 # KONFIGURASI HALAMAN (LOGO DEFAULT STREAMLIT)
@@ -116,6 +117,15 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # ==========================================
+# HELPER FOTO PROFIL BASE64
+# ==========================================
+def get_image_base64(path):
+    if os.path.exists(path):
+        with open(path, "rb") as f:
+            return base64.b64encode(f.read()).decode()
+    return None
+
+# ==========================================
 # LOAD DATASET & MODEL (AUTO-DETECT)
 # ==========================================
 @st.cache_data
@@ -134,17 +144,26 @@ df = load_data()
 model = load_model()
 
 # ==========================================
-# SIDEBAR NAVIGASI (PROFIL DI ATAS, TANPA JUDUL "MENU NAVIGASI")
+# SIDEBAR NAVIGASI (KARTU PROFIL BERKELAS)
 # ==========================================
 with st.sidebar:
     st.caption("Capstone Project — Bimbingan Karir Data Science")
-    st.markdown("""
-    **Profil Mahasiswa**  
-    * **Nama:** Nisrina Zulfa Rizqiyani  
-    * **NIM:** A11.2023.15076  
-    * **Prodi:** Teknik Informatika (S1)  
-    * **Univ:** Universitas Dian Nuswantoro
-    """)
+
+    img_b64 = get_image_base64("profil.jpg")
+    if img_b64:
+        avatar_html = f'<img src="data:image/jpeg;base64,{img_b64}" style="width:92px; height:92px; border-radius:50%; object-fit:cover; border:3px solid #6366f1; box-shadow:0 4px 14px rgba(99,102,241,0.35); margin-bottom:10px;">'
+    else:
+        avatar_html = '<div style="width:92px; height:92px; border-radius:50%; background:linear-gradient(135deg,#2563eb,#7c3aed); display:flex; align-items:center; justify-content:center; color:white; font-size:28px; font-weight:800; margin:0 auto 10px auto; box-shadow:0 4px 14px rgba(99,102,241,0.35);">NZ</div>'
+
+    st.markdown(f"""
+    <div style="text-align:center; padding:1.2rem 0.8rem; border-radius:16px; background:rgba(128,128,128,0.08); border:1px solid rgba(128,128,128,0.2); margin-bottom:0.8rem;">
+        {avatar_html}
+        <div style="font-size:1.05rem; font-weight:800; line-height:1.3; margin-bottom:2px;">Nisrina Zulfa Rizqiyani</div>
+        <div style="font-size:0.8rem; font-weight:600; color:#818cf8; letter-spacing:0.5px; margin-bottom:6px;">A11.2023.15076</div>
+        <div style="font-size:0.78rem; opacity:0.75; line-height:1.4;">Teknik Informatika (S1)<br>Universitas Dian Nuswantoro</div>
+    </div>
+    """, unsafe_allow_html=True)
+
     st.divider()
 
     menu = st.radio(
