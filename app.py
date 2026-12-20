@@ -391,4 +391,4 @@ elif menu == "Penjelasan Fitur":
         ["estimated_monthly_spend_usd", "Estimasi pengeluaran bulanan pelanggan dalam USD."]
     ], columns=["Nama Fitur", "Deskripsi"])
 
-    st.dataframe(fitur_df, use_container_width=True, hide_index=True)import streamlit as st
+    st.dataframe(fitur_df, use_container_width=True, hide_index=True)
