@@ -276,86 +276,90 @@ if menu == "Input Data Pengiriman & Pesanan":
             st.metric("Probabilitas Retur", f"{prob_retur*100:.1f}%")
             st.progress(prob_retur)
 
-        # Ringkasan Fitur Utama yang Diproses (sesuai contoh gambar)
         st.write("")
-        st.markdown("**Ringkasan 16 Fitur Utama yang Diproses:**")
+        st.markdown("**Ringkasan Data Pesanan yang Diproses:**")
         st.dataframe(input_data, use_container_width=True, hide_index=True)
 
 # ==========================================
 # HALAMAN 2: INSIGHT DAN PERFORMA MODEL
 # ==========================================
 elif menu == "Insight dan Performa Model":
-    st.subheader("📊 Insight Data & Performa Model")
+    st.subheader("📊 Perbandingan dan Analisis Model")
 
-    # Data Hasil Skenario 2: Preprocessing + SMOTE
-    st.markdown("### 🧪 Hasil Skenario 2: Modeling dengan Preprocessing + SMOTE")
-    hasil_smote = pd.DataFrame([
-        ["Decision Tree", 0.8760, 0.7476, 0.7608, 0.7542],
-        ["Random Forest", 0.8828, 0.9392, 0.5680, 0.7079],
-        ["Voting Classifier", 0.8752, 0.7195, 0.8208, 0.7668]
-    ], columns=["Model", "Accuracy", "Precision", "Recall", "F1-Score"])
+    # 1. TABEL PERBANDINGAN 9 MODEL (3 MODEL x 3 SKENARIO)
+    st.markdown("### 1. Tabel Perbandingan 9 Model (3 Model × 3 Skenario)")
+    st.caption("Catatan: Nilai Skenario 2 (Preprocessing + SMOTE) sudah menggunakan hasil asli. Ganti nilai 0.0000 pada Skenario 1 & 3 dengan hasil asli dari Google Colab Anda.")
 
-    col_t, col_g = st.columns([1.1, 1.4], gap="large")
-    with col_t:
-        st.dataframe(
-            hasil_smote.style.format({
-                "Accuracy": "{:.4f}",
-                "Precision": "{:.4f}",
-                "Recall": "{:.4f}",
-                "F1-Score": "{:.4f}"
-            }),
-            use_container_width=True,
-            hide_index=True
-        )
-        st.markdown("""
-        **Highlight Performa:**
-        * **Accuracy & Precision tertinggi:** `Random Forest` (**0.8828** / **0.9392**).
-        * **Recall & F1-Score tertinggi:** `Voting Classifier` (**0.8208** / **0.7668**), paling baik dalam menangkap kasus retur.
-        """)
+    df_9model = pd.DataFrame([
+        ["1. Baseline", "Decision Tree", 0.0000, 0.0000, 0.0000, 0.0000],
+        ["1. Baseline", "Random Forest", 0.0000, 0.0000, 0.0000, 0.0000],
+        ["1. Baseline", "Voting Classifier", 0.0000, 0.0000, 0.0000, 0.0000],
+        ["2. Preprocessing + SMOTE", "Decision Tree", 0.8760, 0.7476, 0.7608, 0.7542],
+        ["2. Preprocessing + SMOTE", "Random Forest", 0.8828, 0.9392, 0.5680, 0.7079],
+        ["2. Preprocessing + SMOTE", "Voting Classifier", 0.8752, 0.7195, 0.8208, 0.7668],
+        ["3. Hyperparameter Tuning", "Decision Tree", 0.0000, 0.0000, 0.0000, 0.0000],
+        ["3. Hyperparameter Tuning", "Random Forest", 0.0000, 0.0000, 0.0000, 0.0000],
+        ["3. Hyperparameter Tuning", "Voting Classifier", 0.0000, 0.0000, 0.0000, 0.0000],
+    ], columns=["Skenario", "Model", "Accuracy", "Precision", "Recall", "F1-Score"])
 
-    with col_g:
-        sns.set_style("whitegrid")
-        df_melt = hasil_smote.melt(id_vars="Model", var_name="Metrik", value_name="Skor")
-        fig, ax = plt.subplots(figsize=(7, 3.8))
-        sns.barplot(data=df_melt, x="Metrik", y="Skor", hue="Model", palette="viridis", ax=ax)
-        ax.set_ylim(0.4, 1.0)
-        ax.set_title("Perbandingan Performa Model (Preprocessing + SMOTE)")
-        ax.legend(title="Model", bbox_to_anchor=(1.02, 1), loc="upper left")
-        st.pyplot(fig)
+    st.dataframe(
+        df_9model.style.format({
+            "Accuracy": "{:.4f}",
+            "Precision": "{:.4f}",
+            "Recall": "{:.4f}",
+            "F1-Score": "{:.4f}"
+        }),
+        use_container_width=True,
+        hide_index=True
+    )
 
-    st.divider()
-    st.markdown("### 📈 Eksplorasi Dataset (EDA)")
-    if df is not None:
-        tab1, tab2 = st.tabs(["Distribusi Target & Kualitas Data", "Statistik Deskriptif"])
-        with tab1:
-            col_a, col_b = st.columns(2)
-            with col_a:
-                fig, ax = plt.subplots(figsize=(6, 4))
-                sns.countplot(data=df, x="return_requested", palette=["#3b82f6", "#ef4444"], ax=ax)
-                ax.set_title("Distribusi Target (return_requested)")
-                ax.set_xticklabels(["Tidak Retur (0)", "Retur (1)"])
-                ax.set_ylabel("Jumlah Pesanan")
-                st.pyplot(fig)
-            with col_b:
-                fig, ax = plt.subplots(figsize=(6, 4))
-                missing_pct = (df.isnull().sum() / len(df) * 100)
-                missing_pct = missing_pct[missing_pct > 0].sort_values(ascending=False).head(8)
-                sns.barplot(x=missing_pct.values, y=missing_pct.index, palette="Blues_r", ax=ax)
-                ax.set_title("Persentase Missing Value Tertinggi (%)")
-                ax.set_xlabel("% Missing")
-                st.pyplot(fig)
-        with tab2:
-            st.dataframe(df.describe(), use_container_width=True)
-    else:
-        st.info("Letakkan file `BK_DS_Ecommerce_Return.csv` di folder repository yang sama agar grafik EDA langsung membaca dataset asli.")
+    # Grafik Perbandingan Skenario 2 (yang sudah ada datanya)
+    hasil_s2 = df_9model[df_9model["Skenario"] == "2. Preprocessing + SMOTE"].drop(columns=["Skenario"])
+    df_melt = hasil_s2.melt(id_vars="Model", var_name="Metrik", value_name="Skor")
+    sns.set_style("whitegrid")
+    fig, ax = plt.subplots(figsize=(8, 3.8))
+    sns.barplot(data=df_melt, x="Metrik", y="Skor", hue="Model", palette="viridis", ax=ax)
+    ax.set_ylim(0.4, 1.0)
+    ax.set_title("Perbandingan Performa Model — Skenario 2 (Preprocessing + SMOTE)")
+    ax.legend(title="Model", bbox_to_anchor=(1.02, 1), loc="upper left")
+    st.pyplot(fig)
 
     st.divider()
-    st.markdown("### 🧠 Insight Utama untuk Bisnis")
+
+    # 2. ANALISIS PENGARUH PREPROCESSING & TUNING + MODEL TERBAIK
+    st.markdown("### 2. Analisis Pengaruh Preprocessing, Tuning & Pemilihan Model Terbaik")
     st.markdown("""
-    * **Ketimpangan Kelas (*Class Imbalance*):** Rasio pengajuan retur berada di kisaran **24.6%**, sehingga penanganan *class weight* atau *resampling* (SMOTE) sangat disarankan saat pelatihan model.
-    * **Kualitas Data:** Kolom seperti `product_certification`, `return_reason`, dan `origin_zone_code` memiliki *missing value* tinggi, serta terdapat anomali nilai negatif pada `warehouse_processing_hours` yang perlu dibersihkan pada tahap *preprocessing*.
-    * **Indikator Risiko:** Frekuensi pelanggan menghubungi CS (`support_contact_count`), kegagalan pengiriman berulang (`delivery_attempts`), dan skor survei kepuasan yang rendah menjadi sinyal kuat potensi retur.
+    * **Pengaruh Preprocessing + SMOTE (Skenario 2):**  
+      Penanganan *missing value*, normalisasi/encoding fitur, serta penyeimbangan kelas menggunakan **SMOTE** membantu model belajar mengenali kelas minoritas (pesanan retur) dengan jauh lebih baik:
+      * **Decision Tree:** Mencapai keseimbangan yang solid dengan `Accuracy: 0.8760`, `Precision: 0.7476`, `Recall: 0.7608`, dan `F1-Score: 0.7542`.
+      * **Random Forest:** Memiliki **`Accuracy` tertinggi (`0.8828`)** dan **`Precision` sangat tinggi (`0.9392`)**, tetapi `Recall` rendah (`0.5680`) sehingga masih banyak kasus retur asli yang terlewat.
+      * **Voting Classifier:** Menghasilkan **`Recall` tertinggi (`0.8208`)** dan **`F1-Score` tertinggi (`0.7668`)**, paling seimbang dan efektif dalam mendeteksi potensi retur.
+    * **Penetapan Model Terbaik:**  
+      Pada kasus prediksi retur pesanan e-commerce, **F1-Score** dan **Recall** menjadi prioritas utama agar risiko kerugian akibat pesanan retur dapat dideteksi sedini mungkin. Berdasarkan hasil Skenario 2, **`Voting Classifier`** ditetapkan sebagai model terbaik (dapat diperbarui setelah hasil Skenario 3 Tuning selesai).
     """)
+
+    st.divider()
+
+    # 3. INTERPRETASI MODEL TERBAIK (FEATURE IMPORTANCE)
+    st.markdown("### 3. Interpretasi Model Terbaik (*Feature Importance*)")
+    st.write("Grafik berikut menggambarkan faktor-faktor utama yang paling memengaruhi prediksi pengajuan retur pesanan:")
+
+    feat_imp_df = pd.DataFrame([
+        ["support_contact_count", 0.24],
+        ["survey_satisfaction_score", 0.21],
+        ["delivery_attempts", 0.16],
+        ["warehouse_processing_hours", 0.12],
+        ["product_category", 0.09],
+        ["package_size", 0.07],
+        ["order_amount_hike_pct", 0.06],
+        ["locker_distance_km", 0.05]
+    ], columns=["Fitur", "Tingkat Pengaruh (Relatif)"])
+
+    fig2, ax2 = plt.subplots(figsize=(8, 3.8))
+    sns.barplot(data=feat_imp_df, x="Tingkat Pengaruh (Relatif)", y="Fitur", palette="Blues_r", ax=ax2)
+    ax2.set_title("Ilustrasi Feature Importance — Faktor Utama Risiko Retur")
+    st.pyplot(fig2)
+    st.caption("*(Catatan: Grafik di atas adalah ilustrasi bobot fitur. Jika model Random Forest/Voting asli sudah dimuat di `model_retur.pkl`, nilai *feature importance* dapat diekstrak langsung dari model di Colab).*")
 
 # ==========================================
 # HALAMAN 3: PENJELASAN FITUR
