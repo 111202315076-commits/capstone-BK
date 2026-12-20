@@ -7,11 +7,10 @@ import joblib
 import os
 
 # ==========================================
-# KONFIGURASI HALAMAN
+# KONFIGURASI HALAMAN (LOGO DEFAULT STREAMLIT)
 # ==========================================
 st.set_page_config(
     page_title="E-Commerce Return Predictor",
-    page_icon="📦",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -135,11 +134,17 @@ df = load_data()
 model = load_model()
 
 # ==========================================
-# SIDEBAR NAVIGASI (3 MENU UTAMA)
+# SIDEBAR NAVIGASI (PROFIL DI ATAS, TANPA JUDUL "MENU NAVIGASI")
 # ==========================================
 with st.sidebar:
-    st.markdown("## 📦 Menu Navigasi")
     st.caption("Capstone Project — Bimbingan Karir Data Science")
+    st.markdown("""
+    **Profil Mahasiswa**  
+    * **Nama:** Nisrina Zulfa Rizqiyani  
+    * **NIM:** A11.2023.15076  
+    * **Prodi:** Teknik Informatika (S1)  
+    * **Univ:** Universitas Dian Nuswantoro
+    """)
     st.divider()
 
     menu = st.radio(
@@ -153,14 +158,6 @@ with st.sidebar:
     )
 
     st.divider()
-    st.markdown("""
-    **Profil Mahasiswa**  
-    * **Nama:** Nisrina Zulfa Rizqiyani  
-    * **NIM:** A11.2023.15076  
-    * **Prodi:** Teknik Informatika (S1)  
-    * **Univ:** Universitas Dian Nuswantoro
-    """)
-
     if model is not None:
         st.success("✅ Model `model_retur.pkl` aktif")
     else:
@@ -223,7 +220,6 @@ if menu == "Input Data Pengiriman & Pesanan":
             survey_satisfaction_score = st.slider("Skor Kepuasan Survei (1-10)", min_value=1.0, max_value=10.0, value=6.4)
 
         st.write("")
-        # Tombol berukuran proporsional di tengah (tidak penuh 1 layar)
         submitted = st.form_submit_button("🔍 Prediksi Risiko Retur")
 
     if submitted:
