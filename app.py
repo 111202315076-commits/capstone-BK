@@ -149,7 +149,7 @@ model = load_model()
 with st.sidebar:
     st.caption("Capstone Project — Bimbingan Karir Data Science")
 
-    img_b64 = get_image_base64("profil.jpg")
+    img_b64 = get_image_base64("Profil.JPG")
     if img_b64:
         avatar_html = f'<img src="data:image/jpeg;base64,{img_b64}" style="width:92px; height:92px; border-radius:50%; object-fit:cover; border:3px solid #6366f1; box-shadow:0 4px 14px rgba(99,102,241,0.35); margin-bottom:10px;">'
     else:
