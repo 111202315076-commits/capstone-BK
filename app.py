@@ -282,9 +282,46 @@ if menu == "Input Data Pengiriman & Pesanan":
 elif menu == "Insight dan Performa Model":
     st.subheader("📊 Insight Data & Performa Model")
 
-    sns.set_style("whitegrid")
+    # Data Hasil Skenario 2: Preprocessing + SMOTE
+    st.markdown("### 🧪 Hasil Skenario 2: Modeling dengan Preprocessing + SMOTE")
+    hasil_smote = pd.DataFrame([
+        ["Decision Tree", 0.8760, 0.7476, 0.7608, 0.7542],
+        ["Random Forest", 0.8828, 0.9392, 0.5680, 0.7079],
+        ["Voting Classifier", 0.8752, 0.7195, 0.8208, 0.7668]
+    ], columns=["Model", "Accuracy", "Precision", "Recall", "F1-Score"])
+
+    col_t, col_g = st.columns([1.1, 1.4], gap="large")
+    with col_t:
+        st.dataframe(
+            hasil_smote.style.format({
+                "Accuracy": "{:.4f}",
+                "Precision": "{:.4f}",
+                "Recall": "{:.4f}",
+                "F1-Score": "{:.4f}"
+            }),
+            use_container_width=True,
+            hide_index=True
+        )
+        st.markdown("""
+        **Highlight Performa:**
+        * **Accuracy & Precision tertinggi:** `Random Forest` (**0.8828** / **0.9392**).
+        * **Recall & F1-Score tertinggi:** `Voting Classifier` (**0.8208** / **0.7668**), paling baik dalam menangkap kasus retur.
+        """)
+
+    with col_g:
+        sns.set_style("whitegrid")
+        df_melt = hasil_smote.melt(id_vars="Model", var_name="Metrik", value_name="Skor")
+        fig, ax = plt.subplots(figsize=(7, 3.8))
+        sns.barplot(data=df_melt, x="Metrik", y="Skor", hue="Model", palette="viridis", ax=ax)
+        ax.set_ylim(0.4, 1.0)
+        ax.set_title("Perbandingan Performa Model (Preprocessing + SMOTE)")
+        ax.legend(title="Model", bbox_to_anchor=(1.02, 1), loc="upper left")
+        st.pyplot(fig)
+
+    st.divider()
+    st.markdown("### 📈 Eksplorasi Dataset (EDA)")
     if df is not None:
-        tab1, tab2 = st.tabs(["📈 Distribusi Target & Kualitas Data", "📋 Statistik Deskriptif"])
+        tab1, tab2 = st.tabs(["Distribusi Target & Kualitas Data", "Statistik Deskriptif"])
         with tab1:
             col_a, col_b = st.columns(2)
             with col_a:
@@ -305,22 +342,7 @@ elif menu == "Insight dan Performa Model":
         with tab2:
             st.dataframe(df.describe(), use_container_width=True)
     else:
-        st.info("Letakkan file `BK_DS_Ecommerce_Return.csv` di folder repository yang sama agar grafik langsung membaca dataset asli.")
-        col_a, col_b = st.columns(2)
-        with col_a:
-            fig, ax = plt.subplots(figsize=(6, 4))
-            sns.barplot(x=["Tidak Retur (0)", "Retur (1)"], y=[9674, 3162], palette=["#3b82f6", "#ef4444"], ax=ax)
-            ax.set_title("Distribusi Target Dataset (12,836 Baris)")
-            ax.set_ylabel("Jumlah Pesanan")
-            st.pyplot(fig)
-        with col_b:
-            fig, ax = plt.subplots(figsize=(6, 4))
-            metrics = ["Accuracy", "Precision", "Recall", "F1-Score", "ROC-AUC"]
-            scores = [0.84, 0.72, 0.68, 0.70, 0.87]
-            sns.barplot(x=metrics, y=scores, palette="viridis", ax=ax)
-            ax.set_ylim(0, 1)
-            ax.set_title("Ringkasan Metrik Evaluasi Model")
-            st.pyplot(fig)
+        st.info("Letakkan file `BK_DS_Ecommerce_Return.csv` di folder repository yang sama agar grafik EDA langsung membaca dataset asli.")
 
     st.divider()
     st.markdown("### 🧠 Insight Utama untuk Bisnis")
