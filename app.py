@@ -311,7 +311,7 @@ if menu == "Input Data Pengiriman & Pesanan":
 # HALAMAN 2: INSIGHT DAN PERFORMA MODEL
 # ==========================================
 elif menu == "Insight dan Performa Model":
-    st.subheader("📊 Perbandingan dan Analisis Model")
+    st.subheader("Perbandingan dan Analisis Model")
 
     # 1. TABEL PERBANDINGAN 9 MODEL (3 MODEL x 3 SKENARIO)
     st.markdown("### 1. Tabel Perbandingan 9 Model (3 Model × 3 Skenario)")
@@ -390,7 +390,7 @@ elif menu == "Insight dan Performa Model":
 # HALAMAN 3: PENJELASAN FITUR
 # ==========================================
 elif menu == "Penjelasan Fitur":
-    st.subheader("📖 Kamus & Penjelasan Fitur Dataset")
+    st.subheader("Kamus & Penjelasan Fitur Dataset")
     st.write("Berikut adalah penjelasan fitur-fitur utama pada `BK_DS_Ecommerce_Return.csv`:")
 
     fitur_df = pd.DataFrame([
