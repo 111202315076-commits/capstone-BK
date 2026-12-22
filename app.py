@@ -8,7 +8,7 @@ import os
 import base64
 
 # ==========================================
-# KONFIGURASI HALAMAN (LOGO DEFAULT STREAMLIT)
+# KONFIGURASI HALAMAN
 # ==========================================
 st.set_page_config(
     page_title="E-Commerce Return Predictor",
@@ -17,37 +17,43 @@ st.set_page_config(
 )
 
 # ==========================================
-# CUSTOM CSS (MODERN & ADAPTIF DARK/LIGHT)
+# CUSTOM CSS (MODERN, RAPI & ADAPTIF DARK/LIGHT)
 # ==========================================
 st.markdown("""
 <style>
+    /* Kurangi ruang kosong bawaan di atas halaman */
+    .block-container {
+        padding-top: 2rem !important;
+        padding-bottom: 2rem !important;
+    }
+
     /* Header Banner Utama */
     .hero-banner {
         background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
-        padding: 1.8rem 2.2rem;
+        padding: 1.6rem 2rem;
         border-radius: 18px;
         color: white;
-        margin-bottom: 1.5rem;
+        margin-bottom: 1.3rem;
         box-shadow: 0 8px 24px rgba(37, 99, 235, 0.25);
     }
     .hero-banner h1 {
         color: white !important;
         margin-bottom: 0.3rem;
-        font-size: 2rem;
+        font-size: 1.95rem;
         font-weight: 800;
         letter-spacing: -0.5px;
     }
     .hero-banner p {
         color: rgba(255, 255, 255, 0.88);
         margin: 0;
-        font-size: 1rem;
+        font-size: 0.98rem;
     }
 
     /* KPI Cards (Glassmorphism adaptif) */
     .kpi-card {
         background: rgba(128, 128, 128, 0.08);
         backdrop-filter: blur(10px);
-        padding: 1.25rem;
+        padding: 1.15rem;
         border-radius: 14px;
         border: 1px solid rgba(128, 128, 128, 0.2);
         text-align: center;
@@ -58,16 +64,16 @@ st.markdown("""
         border-color: #6366f1;
     }
     .kpi-title {
-        font-size: 0.78rem;
+        font-size: 0.76rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.8px;
         opacity: 0.7;
     }
     .kpi-value {
-        font-size: 1.85rem;
+        font-size: 1.8rem;
         font-weight: 800;
-        margin-top: 0.3rem;
+        margin-top: 0.25rem;
         background: linear-gradient(90deg, #3b82f6, #8b5cf6);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
@@ -144,27 +150,25 @@ df = load_data()
 model = load_model()
 
 # ==========================================
-# SIDEBAR NAVIGASI (KARTU PROFIL BERKELAS)
+# SIDEBAR NAVIGASI (PAS 1 LAYAR, TANPA SCROLL)
 # ==========================================
 with st.sidebar:
     st.caption("Capstone Project — Bimbingan Karir Data Science")
 
     img_b64 = get_image_base64("Profil.JPG")
     if img_b64:
-        avatar_html = f'<img src="data:image/jpeg;base64,{img_b64}" style="width:92px; height:92px; border-radius:50%; object-fit:cover; border:3px solid #6366f1; box-shadow:0 4px 14px rgba(99,102,241,0.35); margin-bottom:10px;">'
+        avatar_html = f'<img src="data:image/jpeg;base64,{img_b64}" style="width:78px; height:78px; border-radius:50%; object-fit:cover; border:3px solid #6366f1; box-shadow:0 4px 14px rgba(99,102,241,0.35); margin-bottom:8px;">'
     else:
-        avatar_html = '<div style="width:92px; height:92px; border-radius:50%; background:linear-gradient(135deg,#2563eb,#7c3aed); display:flex; align-items:center; justify-content:center; color:white; font-size:28px; font-weight:800; margin:0 auto 10px auto; box-shadow:0 4px 14px rgba(99,102,241,0.35);">NZ</div>'
+        avatar_html = '<div style="width:78px; height:78px; border-radius:50%; background:linear-gradient(135deg,#2563eb,#7c3aed); display:flex; align-items:center; justify-content:center; color:white; font-size:24px; font-weight:800; margin:0 auto 8px auto; box-shadow:0 4px 14px rgba(99,102,241,0.35);">NZ</div>'
 
     st.markdown(f"""
-    <div style="text-align:center; padding:1.2rem 0.8rem; border-radius:16px; background:rgba(128,128,128,0.08); border:1px solid rgba(128,128,128,0.2); margin-bottom:0.8rem;">
+    <div style="text-align:center; padding:0.9rem 0.7rem; border-radius:14px; background:rgba(128,128,128,0.08); border:1px solid rgba(128,128,128,0.2); margin-bottom:0.6rem;">
         {avatar_html}
-        <div style="font-size:1.05rem; font-weight:800; line-height:1.3; margin-bottom:2px;">Nisrina Zulfa Rizqiyani</div>
-        <div style="font-size:0.8rem; font-weight:600; color:#818cf8; letter-spacing:0.5px; margin-bottom:6px;">A11.2023.15076</div>
-        <div style="font-size:0.78rem; opacity:0.75; line-height:1.4;">Teknik Informatika (S1)<br>Universitas Dian Nuswantoro</div>
+        <div style="font-size:1rem; font-weight:800; line-height:1.25; margin-bottom:2px;">Nisrina Zulfa Rizqiyani</div>
+        <div style="font-size:0.78rem; font-weight:600; color:#818cf8; letter-spacing:0.5px; margin-bottom:4px;">A11.2023.15076</div>
+        <div style="font-size:0.75rem; opacity:0.75; line-height:1.35;">Teknik Informatika (S1)<br>Universitas Dian Nuswantoro</div>
     </div>
     """, unsafe_allow_html=True)
-
-    st.divider()
 
     menu = st.radio(
         "Pilih Halaman:",
@@ -183,7 +187,7 @@ with st.sidebar:
         st.info("ℹ️ Mode Simulasi Aktif\n(Tambahkan `model_retur.pkl` untuk prediksi model asli)")
 
 # ==========================================
-# HEADER UTAMA (HANYA SEKALI DI ATAS)
+# HEADER UTAMA
 # ==========================================
 st.markdown("""
 <div class="hero-banner">
@@ -208,7 +212,7 @@ if menu == "Input Data Pengiriman & Pesanan":
         st.markdown('<div class="kpi-card"><div class="kpi-title">Avg. Kepuasan</div><div class="kpi-value">6.39 / 10</div></div>', unsafe_allow_html=True)
 
     st.write("")
-    st.subheader("📝 Input Data Pengiriman & Pesanan")
+    st.subheader("Input Data Pengiriman & Pesanan")
 
     with st.form("prediction_form", border=True):
         col1, col2, col3 = st.columns(3, gap="large")
@@ -221,7 +225,7 @@ if menu == "Input Data Pengiriman & Pesanan":
             preferred_contact_channel = st.selectbox("Channel Kontak Pilihan", ["App Push", "Email", "SMS", "Phone"])
 
         with col2:
-            st.markdown("#### 2. Detail Pesanan & Paket")
+            st.markdown("#### 2. Detail Pesanan")
             product_category = st.selectbox("Kategori Produk", ["Fashion", "Office Supplies", "Electronics", "Automotive", "Pet Supplies", "Home & Kitchen"])
             package_size = st.selectbox("Ukuran Paket", ["Small", "Medium", "Large", "Oversized"])
             product_weight_kg = st.number_input("Berat Produk (kg)", min_value=0.1, max_value=50.0, value=1.5)
@@ -229,7 +233,7 @@ if menu == "Input Data Pengiriman & Pesanan":
             order_amount_hike_pct = st.slider("Kenaikan Nilai Order (%)", min_value=5.0, max_value=35.0, value=16.3)
 
         with col3:
-            st.markdown("#### 3. Pengiriman & Layanan")
+            st.markdown("#### 3. Pengiriman")
             shipping_method = st.selectbox("Metode Pengiriman", ["Standard", "Express", "Same Day", "Economy"])
             promised_delivery_days = st.number_input("Janji Waktu Pengiriman (Hari)", min_value=1, max_value=30, value=5)
             warehouse_processing_hours = st.number_input("Waktu Proses Gudang (Jam)", min_value=1.0, max_value=200.0, value=12.0)
@@ -240,6 +244,8 @@ if menu == "Input Data Pengiriman & Pesanan":
 
         st.write("")
         submitted = st.form_submit_button("🔍 Prediksi Risiko Retur")
+
+    st.caption("Catatan: Fitur pendukung di luar form utama secara otomatis diimputasi menggunakan nilai median/modus dari data latih oleh Pipeline model.")
 
     if submitted:
         input_data = pd.DataFrame([{
@@ -262,13 +268,11 @@ if menu == "Input Data Pengiriman & Pesanan":
         }])
 
         if model is not None:
-            # Ambil semua nama kolom yang dibutuhkan oleh model (dari preprocessor)
             expected_cols = model.feature_names_in_
             input_model = input_data.copy()
             for col in expected_cols:
                 if col not in input_model.columns:
                     input_model[col] = np.nan
-            # Samakan urutan kolom dengan data training
             input_model = input_model[expected_cols]
             prob_retur = float(model.predict_proba(input_model)[0][1])
         else:
@@ -339,7 +343,6 @@ elif menu == "Insight dan Performa Model":
         hide_index=True
     )
 
-    # Grafik Perbandingan F1-Score Lintas Skenario
     sns.set_style("whitegrid")
     fig, ax = plt.subplots(figsize=(8.5, 4))
     sns.barplot(data=df_9model, x="Skenario", y="F1-Score", hue="Model", palette="viridis", ax=ax)
