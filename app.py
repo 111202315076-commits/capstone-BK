@@ -245,9 +245,7 @@ if menu == "Input Data Pengiriman & Pesanan":
         st.write("")
         submitted = st.form_submit_button("🔍 Prediksi Risiko Retur")
 
-    st.caption("Catatan: Fitur pendukung di luar form utama secara otomatis diimputasi menggunakan nilai median/modus dari data latih oleh Pipeline model.")
-
-    if submitted:
+        if submitted:
         input_data = pd.DataFrame([{
             "customer_segment": customer_segment,
             "account_age_months": account_age_months,
