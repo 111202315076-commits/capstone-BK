@@ -245,7 +245,7 @@ if menu == "Input Data Pengiriman & Pesanan":
         st.write("")
         submitted = st.form_submit_button("🔍 Prediksi Risiko Retur")
 
-        if submitted:
+    if submitted:
         input_data = pd.DataFrame([{
             "customer_segment": customer_segment,
             "account_age_months": account_age_months,
@@ -284,7 +284,7 @@ if menu == "Input Data Pengiriman & Pesanan":
             prob_retur = min(max(score, 0.05), 0.95)
 
         st.write("")
-        st.subheader("🎯 Hasil Prediksi")
+        st.subheader("Hasil Prediksi")
         r1, r2 = st.columns([2.2, 1], gap="medium")
         with r1:
             if prob_retur >= 0.5:
